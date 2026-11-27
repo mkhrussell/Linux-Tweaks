@@ -5,7 +5,7 @@ that copies your **current desktop display arrangement** (monitor positions,
 resolution, refresh rate, scaling, primary monitor) and your **current wallpaper**
 into GDM, so the login screen matches your desktop.
 
-- Script: [`sync-gdm.sh`](./sync-gdm.sh)
+- Script: [`sync-gdm-wallpaper-with-desktop.sh`](./sync-gdm-wallpaper-with-desktop.sh)
 - Run it yourself after you change wallpaper or monitor layout. It does **not**
   install hooks, timers, or services, and it does **not** restart GDM.
 
@@ -79,10 +79,10 @@ Other details for this GDM version:
 2. Open a terminal **inside your GNOME session** and run:
    ```bash
    cd /home/kamrul/Developer/Gnome-Customization/GDM
-   ./sync-gdm.sh
+   ./sync-gdm-wallpaper-with-desktop.sh
    ```
    Enter your sudo password when prompted. Run it as your normal user, not via
-   `sudo ./sync-gdm.sh`, otherwise `gsettings` would read root's settings.
+   `sudo ./sync-gdm-wallpaper-with-desktop.sh`, otherwise `gsettings` would read root's settings.
 3. **Log out or reboot** to see the result. GDM reads the theme and monitor
    files when it starts a greeter. The script deliberately does not restart GDM
    because that would kill your current session.
@@ -90,7 +90,7 @@ Other details for this GDM version:
 Preview what the script would use without changing anything:
 
 ```bash
-./sync-gdm.sh --check
+./sync-gdm-wallpaper-with-desktop.sh --check
 ```
 
 ---
@@ -121,7 +121,7 @@ image per monitor.
 If you would rather have one image stretched across the whole virtual desktop, run:
 
 ```bash
-GDM_WALLPAPER_MODE=span ./sync-gdm.sh
+GDM_WALLPAPER_MODE=span ./sync-gdm-wallpaper-with-desktop.sh
 ```
 
 This uses `background-size: cover; background-repeat: no-repeat;` and embeds
@@ -134,7 +134,7 @@ For manual control:
 GDM_WALLPAPER_MODE=custom \
 GDM_WALLPAPER_SIZE="3840px 2160px" \
 GDM_WALLPAPER_REPEAT=no-repeat \
-./sync-gdm.sh
+./sync-gdm-wallpaper-with-desktop.sh
 ```
 
 ---
@@ -172,7 +172,7 @@ The temp theme directory is removed automatically.
 
 ```bash
 cd /home/kamrul/Developer/Gnome-Customization/GDM
-./sync-gdm.sh --check
+./sync-gdm-wallpaper-with-desktop.sh --check
 
 gresource list /usr/share/gnome-shell/gnome-shell-theme.gresource | grep gdm-wallpaper
 gresource extract /usr/share/gnome-shell/gnome-shell-theme.gresource \
@@ -219,7 +219,7 @@ is safer.
     `gresource list /usr/share/gnome-shell/gnome-shell-theme.gresource | grep gdm-wallpaper`.
   - Confirm the CSS was patched (verification command above).
   - If a GNOME Shell package update replaced the gresource, re-run
-    `./sync-gdm.sh`. Updates overwrite the patched file.
+    `./sync-gdm-wallpaper-with-desktop.sh`. Updates overwrite the patched file.
   - Make sure the image format is supported by Glycin/St (PNG, JPG, JXL,
     WebP and similar work; an animated `.xml` slide show needs its referenced
     images too, so use a normal image file for the login screen).
@@ -232,18 +232,18 @@ is safer.
   - The current script pre-crops the image to the logical monitor size with
     ffmpeg before embedding it, matching GNOME's `zoom` setting. Re-run it.
   - If you want the original image uncropped, use
-    `GDM_WALLPAPER_MODE=span ./sync-gdm.sh`; note that this spans both monitors
+    `GDM_WALLPAPER_MODE=span ./sync-gdm-wallpaper-with-desktop.sh`; note that this spans both monitors
     instead of showing one image per monitor.
 
 - **Wallpaper appears only on one monitor, or is cropped oddly**
-  - Try `GDM_WALLPAPER_MODE=span ./sync-gdm.sh` for a single stretched image,
+  - Try `GDM_WALLPAPER_MODE=span ./sync-gdm-wallpaper-with-desktop.sh` for a single stretched image,
     or `custom` with an explicit size.
   - Check `~/.config/monitors.xml` has the correct `<scale>` and `<x>/<y>`
     offsets; the script derives the per-monitor size from it.
 
 - **Login screen is on the wrong monitor / wrong resolution**
   - Confirm `~/.config/monitors.xml` exists and was written by GNOME Settings.
-  - Run `./sync-gdm.sh` again after changing displays.
+  - Run `./sync-gdm-wallpaper-with-desktop.sh` again after changing displays.
   - Check the per-seat copy is readable by the greeter:
     `stat -c '%u:%g %a %n' /var/lib/gdm/seat*/config/monitors.xml` should show
     the same UID as the config directory and mode `644`.

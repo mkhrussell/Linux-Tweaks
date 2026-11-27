@@ -12,7 +12,7 @@ services, or automatic restarts are installed.
 .
 ├── GDM/
 │   ├── README.md      # GDM wallpaper + monitor layout guide
-│   └── sync-gdm.sh    # manually sync desktop wallpaper/layout into GDM
+│   └── sync-gdm-wallpaper-with-desktop.sh    # manually sync desktop wallpaper/layout into GDM
 └── README.md
 ```
 
@@ -27,8 +27,8 @@ Run from a terminal inside your GNOME session:
 
 ```bash
 cd GDM
-./sync-gdm.sh --check
-./sync-gdm.sh
+./sync-gdm-wallpaper-with-desktop.sh --check
+./sync-gdm-wallpaper-with-desktop.sh
 ```
 
 Then log out or reboot to see the result. The script does not restart GDM.

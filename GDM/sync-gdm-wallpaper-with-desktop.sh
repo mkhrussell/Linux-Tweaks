@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# sync-gdm.sh — copy the current GNOME monitor layout and wallpaper into GDM.
+# sync-gdm-wallpaper-with-desktop.sh — copy the current GNOME monitor layout and wallpaper into GDM.
 #
 # Run this manually, as your normal desktop user, from a terminal inside your
 # GNOME session (so gsettings/dconf read YOUR session settings). It asks for
 # sudo only when it needs to write system files. It never restarts GDM.
 #
 # Usage:
-#   ./sync-gdm.sh            apply current desktop wallpaper + monitor layout
-#   ./sync-gdm.sh --check    show what would be synced (read-only)
+#   ./sync-gdm-wallpaper-with-desktop.sh            apply current desktop wallpaper + monitor layout
+#   ./sync-gdm-wallpaper-with-desktop.sh --check    show what would be synced (read-only)
 #
 # Optional environment variables:
 #   GDM_WALLPAPER_MODE=per-monitor|span|custom   (default: per-monitor)
