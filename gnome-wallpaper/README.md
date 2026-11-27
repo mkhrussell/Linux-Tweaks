@@ -77,8 +77,8 @@ cp /path/to/images/my-wallpaper_dark.jxl .
 Then select the generated name in **Settings → Appearance → Background**. If it
 does not appear immediately, close and reopen Settings.
 
-For a wide dual-monitor wallpaper that should cover both screens, generate it
-with:
+If you explicitly want the image to cover both screens as one spanned image,
+generate it with:
 
 ```bash
 WALLPAPER_OPTIONS=spanned ./create-gnome-light-dark-wallpaper.sh BASE_NAME

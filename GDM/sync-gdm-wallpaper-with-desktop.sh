@@ -283,7 +283,20 @@ sudo install -d -m 755 "$WALL_DIR"
 sudo install -m 644 "$source_wallpaper" "$dest_wallpaper"
 sudo find "$WALL_DIR" -maxdepth 1 -type f -name 'current-wallpaper.*' ! -name "$dest_name" -delete
 
-# 2. Prepare the tile that will be embedded in the theme.
+# 2. Extract the currently installed theme BEFORE creating the new tile.
+#    Otherwise an old gdm-wallpaper.* from a previous sync would overwrite it.
+info "Extracting ${THEME_GRESOURCE}"
+for resource in $(gresource list "$THEME_GRESOURCE"); do
+  relative=${resource#/org/gnome/shell/theme/}
+  [[ $relative != "$resource" ]] || continue
+  mkdir -p "${workdir}/$(dirname "$relative")"
+  gresource extract "$THEME_GRESOURCE" "$resource" > "${workdir}/${relative}"
+done
+
+# Remove stale embedded wallpapers from earlier runs.
+find "$workdir" -maxdepth 1 -type f -name 'gdm-wallpaper.*' -delete
+
+# 3. Prepare the tile that will be embedded in the theme.
 #    GNOME desktop uses picture-options=zoom: scale to cover, center crop.
 if [[ $crop_wallpaper == true ]]; then
   info "Cropping wallpaper to ${target_w}x${target_h} (aspect ratio preserved)"
@@ -294,16 +307,10 @@ else
   install -m 644 "$source_wallpaper" "${workdir}/gdm-wallpaper.${theme_wallpaper_ext}"
 fi
 
-# 3. Rebuild the GNOME Shell gresource with the wallpaper in #lockDialogGroup.
-#    This is what actually draws the GDM background in GNOME 51: greeter mode
-#    skips the normal desktop background actors and uses the theme CSS instead.
+# 4. Patch and rebuild the gresource. This is what actually draws the GDM
+#    background in GNOME 51: greeter mode skips the normal desktop background
+#    actors and uses the theme CSS instead.
 info "Rebuilding ${THEME_GRESOURCE} with wallpaper"
-for resource in $(gresource list "$THEME_GRESOURCE"); do
-  relative=${resource#/org/gnome/shell/theme/}
-  [[ $relative != "$resource" ]] || continue
-  mkdir -p "${workdir}/$(dirname "$relative")"
-  gresource extract "$THEME_GRESOURCE" "$resource" > "${workdir}/${relative}"
-done
 
 python3 - "$workdir" "$theme_wallpaper_ext" "$background_size" "$background_repeat" "$background_position" <<'PY'
 import pathlib
@@ -363,7 +370,7 @@ if [[ ! -f $THEME_BACKUP ]]; then
 fi
 sudo install -m 644 "${workdir}/out.gresource" "$THEME_GRESOURCE"
 
-# 4. Keep the dconf keys too: they affect the in-session lock screen on GNOME 51
+# 5. Keep the dconf keys too: they affect the in-session lock screen on GNOME 51
 #    (the GDM greeter background itself comes from the theme above).
 info "Ensuring ${GDM_PROFILE}"
 sudo install -d -m 755 /etc/dconf/profile
@@ -394,7 +401,7 @@ sudo install -d -m 755 "$GDM_DB_DIR"
 
 sudo dconf update
 
-# 5. Copy the monitor arrangement (positions, resolution, refresh rate, scale,
+# 6. Copy the monitor arrangement (positions, resolution, refresh rate, scale,
 #    primary monitor) to every location Mutter/GDM reads.
 if [[ -f $monitors_source ]]; then
   info 'Syncing monitor layout'

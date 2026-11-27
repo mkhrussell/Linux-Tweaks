@@ -78,7 +78,7 @@ Other details for this GDM version:
      GNOME writes `~/.config/monitors.xml` from Settings.
 2. Open a terminal **inside your GNOME session** and run:
    ```bash
-   cd /home/kamrul/Developer/Gnome-Customization/GDM
+   cd /home/kamrul/Developer/GitHub/Linux-Tweaks/GDM
    ./sync-gdm-wallpaper-with-desktop.sh
    ```
    Enter your sudo password when prompted. Run it as your normal user, not via
@@ -130,8 +130,9 @@ background-repeat: no-repeat;
 ```
 
 `cover` applies to the whole combined stage, so one image spans both monitors.
-This is the correct mode for wide images such as `Hanabi_5120x2880`. If the
-desktop is set to `zoom`, the script keeps the `per-monitor` behavior above.
+This is optional. If the desktop is set to `zoom`, the script keeps the
+`per-monitor` behavior above, which is the default and does not require any
+Settings change.
 
 `gnome-control-center` 51.2.1 on this machine does **not** expose a "Span"
 control in the UI, even though the gsettings enum supports it. Set it directly:
@@ -220,7 +221,7 @@ The temp theme directory is removed automatically.
 ## Verify
 
 ```bash
-cd /home/kamrul/Developer/Gnome-Customization/GDM
+cd /home/kamrul/Developer/GitHub/Linux-Tweaks/GDM
 ./sync-gdm-wallpaper-with-desktop.sh --check
 
 gresource list /usr/share/gnome-shell/gnome-shell-theme.gresource | grep gdm-wallpaper
@@ -272,6 +273,12 @@ is safer.
   - Make sure the image format is supported by Glycin/St (PNG, JPG, JXL,
     WebP and similar work; an animated `.xml` slide show needs its referenced
     images too, so use a normal image file for the login screen).
+
+- **Login screen keeps showing the previous wallpaper after you change it**
+  - Older script versions created the new tile before extracting the old theme,
+    so a stale `gdm-wallpaper.*` from the previous wallpaper could overwrite it.
+    The current script extracts the theme first and deletes stale embedded
+    wallpapers before adding the new one. Re-run it and log out.
 
 - **Wallpaper shows "half + full + half" across the two monitors**
   - This was caused by `background-position: center` with repeating tiles. The
