@@ -49,25 +49,21 @@ Requirements:
 - The base name may contain letters, digits, `_`, `.` and `-`, and must start
   with a letter or digit.
 
-The script creates `my-wallpaper.xml` in the current directory.
+The destination is chosen **before** the XML is written, so `<filename>` and
+`<filename-dark>` always point at the final image locations.
 
-## Interactive install
+## Interactive location choice
 
-After creating the XML, the script asks where to install it:
-
-| Choice | XML destination | Image destination |
+| Choice | Images copied to | XML written to |
 |---|---|---|
-| `1` — user | `~/.local/share/gnome-background-properties/` | `~/.local/share/backgrounds/local-wallpapers/my-wallpaper/` |
-| `2` — system | `/usr/share/gnome-background-properties/` | `/usr/share/backgrounds/local-wallpapers/my-wallpaper/` |
-| `3` — nowhere | none | none |
+| `1` — system | `/usr/share/backgrounds/` | `/usr/share/gnome-background-properties/` |
+| `2` — user | `~/.local/share/backgrounds/` | `~/.local/share/gnome-background-properties/` |
+| `3` — none | stay in the current directory | current directory |
 
-For choices `1` and `2`, the script also copies both images into a namespaced
-`local-wallpapers` directory and rewrites the installed XML to point at those
-copies. That makes the installed combo self-contained and world-readable for a
-system-wide install. The local `my-wallpaper.xml` keeps pointing at your
-original files.
-
-System-wide install asks for sudo. User install does not.
+For choices `1` and `2`, the images are copied directly into the selected
+backgrounds directory as `BASE_light.EXT` and `BASE_dark.EXT`, and the generated
+XML points at those absolute paths. System install asks for sudo; user install
+does not. No leftover local XML is created unless you choose `3`.
 
 ## Usage
 
@@ -113,9 +109,9 @@ WALLPAPER_SCOLOR=#ffffff
 
 ## Safety
 
-- Existing `my-wallpaper.xml` files are never overwritten without confirmation.
-- Replaced XML files are backed up as
-  `my-wallpaper.xml.bak.TIMESTAMP-PID`.
+- Existing XML files or destination images are never overwritten without
+  confirmation.
+- Replaced files are backed up as `NAME.bak.TIMESTAMP-PID`.
 - The script does not change your current wallpaper, restart GNOME Shell, or
   install hooks/services/timers.
 
@@ -125,14 +121,16 @@ User install:
 
 ```bash
 rm -f ~/.local/share/gnome-background-properties/my-wallpaper.xml
-rm -rf ~/.local/share/backgrounds/local-wallpapers/my-wallpaper
+rm -f ~/.local/share/backgrounds/my-wallpaper_light.jxl
+rm -f ~/.local/share/backgrounds/my-wallpaper_dark.jxl
 ```
 
 System install:
 
 ```bash
 sudo rm -f /usr/share/gnome-background-properties/my-wallpaper.xml
-sudo rm -rf /usr/share/backgrounds/local-wallpapers/my-wallpaper
+sudo rm -f /usr/share/backgrounds/my-wallpaper_light.jxl
+sudo rm -f /usr/share/backgrounds/my-wallpaper_dark.jxl
 ```
 
 Close and reopen Settings after removal.

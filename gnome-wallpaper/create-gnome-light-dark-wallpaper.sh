@@ -9,6 +9,9 @@
 #   <filename>      -> light variant
 #   <filename-dark> -> dark variant
 #
+# The destination is chosen interactively before the XML is written, so the XML
+# always points at the images in their final location.
+#
 # Usage:
 #   ./create-gnome-light-dark-wallpaper.sh BASE_NAME
 #
@@ -25,22 +28,21 @@
 #
 set -euo pipefail
 
+readonly SYSTEM_BACKGROUNDS_DIR='/usr/share/backgrounds'
 readonly SYSTEM_XML_DIR='/usr/share/gnome-background-properties'
-readonly SYSTEM_IMAGE_ROOT='/usr/share/backgrounds/local-wallpapers'
+readonly USER_BACKGROUNDS_DIR="${HOME}/.local/share/backgrounds"
 readonly USER_XML_DIR="${HOME}/.local/share/gnome-background-properties"
-readonly USER_IMAGE_ROOT="${HOME}/.local/share/backgrounds/local-wallpapers"
 
 usage() {
   cat <<'EOF'
 Usage: create-gnome-light-dark-wallpaper.sh BASE_NAME
 
 Looks for BASE_NAME_light.EXT and BASE_NAME_dark.EXT in the current directory,
-then creates BASE_NAME.xml for GNOME Settings.
+then asks where to place the images and XML. The generated XML points at the
+final image paths.
 
 Options:
   -h, --help    show this help
-
-Install targets are chosen interactively after the XML is created.
 EOF
 }
 
@@ -163,47 +165,21 @@ backup_file() {
   printf 'Backed up: %s -> %s\n' "$target" "$backup"
 }
 
-# ---------------------------------------------------------------------------
-# Create the local combo XML.
-# ---------------------------------------------------------------------------
-local_xml="${base}.xml"
-if [[ -e $local_xml ]]; then
-  overwrite=n
-  read -r -p "Overwrite existing ${local_xml}? [y/N] " overwrite || true
-  [[ $overwrite =~ ^[Yy]$ ]] || die 'Aborted; existing XML was left unchanged.'
-  backup_file "$local_xml"
-fi
-
-write_xml "$local_xml" "$light_abs" "$dark_abs"
-printf 'Created: %s\n' "$local_xml"
-
-# ---------------------------------------------------------------------------
-# Optional install.
-# ---------------------------------------------------------------------------
-printf '\nWhere should the combo be installed?\n'
-printf '  1) User wallpaper list   (%s)\n' "$USER_XML_DIR"
-printf '  2) System wallpaper list (%s)\n' "$SYSTEM_XML_DIR"
-printf '  3) Nowhere               (leave %s here)\n' "$local_xml"
-
-choice=3
-read -r -p 'Choice [3]: ' choice || true
-choice=${choice:-3}
-
-case "$choice" in
-  3)
-    printf '\nDone. Select "%s" in Settings -> Appearance -> Background.\n' "$display_name"
-    exit 0
-    ;;
-  1|2) ;;
-  *) die "Invalid choice: $choice" ;;
-esac
+confirm_overwrite() {
+  local target=$1
+  [[ -e $target ]] || return 0
+  local answer=n
+  read -r -p "Overwrite existing ${target}? [y/N] " answer || true
+  [[ $answer =~ ^[Yy]$ ]] || die "Aborted; ${target} was left unchanged."
+}
 
 install_dirs() {
-  local img_dir=$1 xml_dir=$2 use_sudo=$3
+  local use_sudo=$1
+  shift
   if [[ $use_sudo == yes ]]; then
-    sudo install -d -m 755 -- "$img_dir" "$xml_dir"
+    sudo install -d -m 755 -- "$@"
   else
-    install -d -m 755 -- "$img_dir" "$xml_dir"
+    install -d -m 755 -- "$@"
   fi
 }
 
@@ -216,33 +192,66 @@ install_file() {
   fi
 }
 
-if [[ $choice == 1 ]]; then
-  xml_dir=$USER_XML_DIR
-  img_dir="${USER_IMAGE_ROOT}/${base}"
-  use_sudo=no
+# ---------------------------------------------------------------------------
+# Choose the final destination before writing any XML.
+# ---------------------------------------------------------------------------
+printf '\nWhere should the combo images be placed?\n'
+printf '  1) System  images: %s | XML: %s\n' "$SYSTEM_BACKGROUNDS_DIR" "$SYSTEM_XML_DIR"
+printf '  2) User    images: %s | XML: %s\n' "$USER_BACKGROUNDS_DIR" "$USER_XML_DIR"
+printf '  3) None    images: current directory | XML: current directory\n'
+
+choice=3
+read -r -p 'Choice [3]: ' choice || true
+choice=${choice:-3}
+
+use_sudo=no
+case "$choice" in
+  1)
+    command -v sudo >/dev/null || die 'sudo is required for a system-wide install.'
+    sudo -v
+    image_dir=$SYSTEM_BACKGROUNDS_DIR
+    xml_dir=$SYSTEM_XML_DIR
+    use_sudo=yes
+    ;;
+  2)
+    image_dir=$USER_BACKGROUNDS_DIR
+    xml_dir=$USER_XML_DIR
+    ;;
+  3)
+    image_dir=$(dirname -- "$light_abs")
+    xml_dir=$(dirname -- "$light_abs")
+    ;;
+  *) die "Invalid choice: $choice" ;;
+esac
+
+final_light="${image_dir}/${base}_light.${light_ext}"
+final_dark="${image_dir}/${base}_dark.${dark_ext}"
+final_xml="${xml_dir}/${base}.xml"
+
+# Confirm every destination that would be replaced.
+if [[ $choice == 3 ]]; then
+  confirm_overwrite "$final_xml"
 else
-  command -v sudo >/dev/null || die 'sudo is required for a system-wide install.'
-  sudo -v
-  xml_dir=$SYSTEM_XML_DIR
-  img_dir="${SYSTEM_IMAGE_ROOT}/${base}"
-  use_sudo=yes
+  confirm_overwrite "$final_light"
+  confirm_overwrite "$final_dark"
+  confirm_overwrite "$final_xml"
 fi
 
-installed_light="${img_dir}/${base}_light.${light_ext}"
-installed_dark="${img_dir}/${base}_dark.${dark_ext}"
-installed_xml="${xml_dir}/${local_xml}"
+if [[ $choice != 3 ]]; then
+  install_dirs "$use_sudo" "$image_dir" "$xml_dir"
+  install_file "$light_file" "$final_light" "$use_sudo"
+  install_file "$dark_file" "$final_dark" "$use_sudo"
+fi
 
-install_dirs "$img_dir" "$xml_dir" "$use_sudo"
-install_file "$light_file" "$installed_light" "$use_sudo"
-install_file "$dark_file" "$installed_dark" "$use_sudo"
-backup_file "$installed_xml" "$use_sudo"
+backup_file "$final_xml" "$use_sudo"
 
 tmp_xml=$(mktemp)
 trap 'rm -f -- "$tmp_xml"' EXIT
-write_xml "$tmp_xml" "$installed_light" "$installed_dark"
-install_file "$tmp_xml" "$installed_xml" "$use_sudo"
+write_xml "$tmp_xml" "$final_light" "$final_dark"
+install_file "$tmp_xml" "$final_xml" "$use_sudo"
 
-printf '\nInstalled combo: %s\n' "$installed_xml"
-printf 'Installed images: %s, %s\n' "$installed_light" "$installed_dark"
-printf 'Select "%s" in Settings -> Appearance -> Background.\n' "$display_name"
+printf '\nCombo XML: %s\n' "$final_xml"
+printf 'Light path in XML: %s\n' "$final_light"
+printf 'Dark path in XML:  %s\n' "$final_dark"
+printf '\nSelect "%s" in Settings -> Appearance -> Background.\n' "$display_name"
 printf 'If it does not appear immediately, close and reopen Settings.\n'
