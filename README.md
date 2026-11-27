@@ -11,8 +11,11 @@ services, or automatic restarts are installed.
 ```text
 .
 ├── GDM/
-│   ├── README.md      # GDM wallpaper + monitor layout guide
-│   └── sync-gdm-wallpaper-with-desktop.sh    # manually sync desktop wallpaper/layout into GDM
+│   ├── README.md
+│   └── sync-gdm-wallpaper-with-desktop.sh
+├── gnome-wallpaper/
+│   ├── README.md
+│   └── create-gnome-light-dark-wallpaper.sh
 └── README.md
 ```
 
@@ -32,3 +35,19 @@ cd GDM
 ```
 
 Then log out or reboot to see the result. The script does not restart GDM.
+
+### gnome-wallpaper — light/dark wallpaper combos
+
+[`gnome-wallpaper/README.md`](gnome-wallpaper/README.md) explains GNOME's
+light/dark wallpaper XML format and includes a generator script.
+
+Given `my-wallpaper_light.jxl` and `my-wallpaper_dark.jxl` in the current
+folder:
+
+```bash
+cd gnome-wallpaper
+./create-gnome-light-dark-wallpaper.sh my-wallpaper
+```
+
+The script asks whether to install the combo into the user or system wallpaper
+list, or leave it in the current folder.
