@@ -120,6 +120,54 @@ source_wallpaper=${wallpaper_uri#file://}
 [[ $source_wallpaper != "$wallpaper_uri" ]] || die "Wallpaper is not a local file: $wallpaper_uri"
 source_wallpaper=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "$source_wallpaper")
 
+# GNOME wallpaper-list XML (the light/dark combo format) may be stored directly
+# in picture-uri. Resolve it to the image for the current color scheme.
+combo_options=''
+if [[ ${source_wallpaper,,} == *.xml ]]; then
+  [[ -f $source_wallpaper && -r $source_wallpaper ]] || \
+    die "Wallpaper XML not readable: $source_wallpaper"
+
+  mapfile -t combo_info < <(python3 - "$source_wallpaper" "$color_scheme" <<'PY'
+import pathlib
+import sys
+import xml.etree.ElementTree as ET
+
+xml_path = pathlib.Path(sys.argv[1]).resolve()
+scheme = sys.argv[2]
+try:
+    wallpaper = ET.parse(xml_path).getroot().find('wallpaper')
+    if wallpaper is None:
+        raise ValueError('no <wallpaper> element')
+
+    def image_path(tag):
+        node = wallpaper.find(tag)
+        if node is None or not (node.text or '').strip():
+            return None
+        path = pathlib.Path(node.text.strip())
+        return str(path if path.is_absolute() else (xml_path.parent / path).resolve())
+
+    light = image_path('filename')
+    dark = image_path('filename-dark')
+    chosen = dark if (scheme == 'prefer-dark' and dark) else (light or dark)
+    if not chosen:
+        raise ValueError('no usable <filename> or <filename-dark>')
+
+    options_node = wallpaper.find('options')
+    options = (options_node.text or '').strip() if options_node is not None else ''
+
+    print(chosen)
+    print(options)
+except Exception as exc:
+    print(f'ERROR: could not read wallpaper XML {xml_path}: {exc}', file=sys.stderr)
+PY
+  )
+  ((${#combo_info[@]} >= 1)) || die "Could not resolve wallpaper XML: $source_wallpaper"
+  source_wallpaper=${combo_info[0]}
+  combo_options=${combo_info[1]:-}
+  [[ -z $combo_options ]] || picture_options=$combo_options
+  printf 'Resolved combo XML: %s (%s)\n' "$source_wallpaper" "$picture_options"
+fi
+
 monitors_source="${HOME}/.config/monitors.xml"
 base_name=$(basename -- "$source_wallpaper")
 extension=${base_name##*.}
@@ -133,7 +181,19 @@ extension=${base_name##*.}
 # logical monitor, then repeat it. Pre-cropping is necessary because St CSS
 # cannot do "cover" per monitor; "cover" would apply to the whole stage.
 # ---------------------------------------------------------------------------
-wallpaper_mode=${GDM_WALLPAPER_MODE:-per-monitor}
+mode_source='default (per-monitor)'
+if [[ -n ${GDM_WALLPAPER_MODE:-} ]]; then
+  wallpaper_mode=$GDM_WALLPAPER_MODE
+  mode_source='GDM_WALLPAPER_MODE'
+elif [[ $picture_options == spanned ]]; then
+  # GNOME's "Spanned" picture option means one image covers the whole virtual
+  # desktop. Mirror that instead of cropping/tiling one monitor.
+  wallpaper_mode='span'
+  mode_source='picture-options=spanned'
+else
+  wallpaper_mode='per-monitor'
+fi
+
 crop_wallpaper=false
 target_w=0
 target_h=0
@@ -185,6 +245,7 @@ if [[ $mode == 'check' ]]; then
   printf 'Desktop wallpaper:   %s\n' "$wallpaper_uri"
   printf 'Readable file:       %s\n' "$([[ -r $source_wallpaper ]] && echo yes || echo NO)"
   printf 'Picture options:     %s\n' "$picture_options"
+  printf 'Mode source:         %s\n' "$mode_source"
   printf 'Monitor layout:      %s (%s)\n' "$monitors_source" \
     "$([[ -f $monitors_source ]] && echo present || echo MISSING)"
   printf 'Theme gresource:     %s (%s)\n' "$THEME_GRESOURCE" \
