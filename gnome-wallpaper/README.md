@@ -77,6 +77,20 @@ cp /path/to/images/my-wallpaper_dark.jxl .
 Then select the generated name in **Settings → Appearance → Background**. If it
 does not appear immediately, close and reopen Settings.
 
+For a wide dual-monitor wallpaper that should cover both screens, generate it
+with:
+
+```bash
+WALLPAPER_OPTIONS=spanned ./create-gnome-light-dark-wallpaper.sh BASE_NAME
+```
+
+Your `gnome-control-center` 51.2.1 does not expose a "Span" toggle in the UI, so
+`set picture-options` with gsettings if you need to change an existing combo:
+
+```bash
+gsettings set org.gnome.desktop.background picture-options spanned
+```
+
 Preview help with:
 
 ```bash

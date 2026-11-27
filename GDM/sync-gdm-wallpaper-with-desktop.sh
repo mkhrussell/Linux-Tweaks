@@ -186,7 +186,7 @@ if [[ -n ${GDM_WALLPAPER_MODE:-} ]]; then
   wallpaper_mode=$GDM_WALLPAPER_MODE
   mode_source='GDM_WALLPAPER_MODE'
 elif [[ $picture_options == spanned ]]; then
-  # GNOME's "Spanned" picture option means one image covers the whole virtual
+  # gsettings picture-options=spanned means one image covers the whole virtual
   # desktop. Mirror that instead of cropping/tiling one monitor.
   wallpaper_mode='span'
   mode_source='picture-options=spanned'

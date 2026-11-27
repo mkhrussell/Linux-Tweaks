@@ -120,9 +120,9 @@ image per monitor.
 
 ### Spanned / dual-monitor wallpapers
 
-If GNOME's `picture-options` is `spanned` (Settings → Appearance → Background →
-**Span**), the script detects it and automatically uses `span` mode. That embeds
-the original, uncropped image with:
+If `org.gnome.desktop.background picture-options` is `spanned`, the script detects
+it and automatically uses `span` mode. That embeds the original, uncropped image
+with:
 
 ```
 background-size: cover;
@@ -133,7 +133,29 @@ background-repeat: no-repeat;
 This is the correct mode for wide images such as `Hanabi_5120x2880`. If the
 desktop is set to `zoom`, the script keeps the `per-monitor` behavior above.
 
-You can force spanning regardless of the Settings value:
+`gnome-control-center` 51.2.1 on this machine does **not** expose a "Span"
+control in the UI, even though the gsettings enum supports it. Set it directly:
+
+```bash
+gsettings set org.gnome.desktop.background picture-options spanned
+```
+
+If you select a combo XML whose `<options>` is `zoom`, GNOME resets this value
+to `zoom`. Generate the combo with spanned options instead:
+
+```bash
+WALLPAPER_OPTIONS=spanned ./create-gnome-light-dark-wallpaper.sh BASE_NAME
+```
+
+or re-apply the gsettings command after selecting the wallpaper.
+
+To go back to per-monitor behavior:
+
+```bash
+gsettings set org.gnome.desktop.background picture-options zoom
+```
+
+You can also force spanning for one GDM sync without changing gsettings:
 
 ```bash
 GDM_WALLPAPER_MODE=span ./sync-gdm-wallpaper-with-desktop.sh
