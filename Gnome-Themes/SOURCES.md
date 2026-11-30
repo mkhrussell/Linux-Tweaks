@@ -17,7 +17,10 @@ commit `f01c3e9a257296242806f8e0c5d4a660516f2181`).
 
 The shell package installs `usr/share/themes/Yaru/gnome-shell` as a symlink to
 `usr/share/gnome-shell/theme/Yaru`; the symlink is dereferenced when vendoring
-so the themes are self-contained.
+so the themes are self-contained. The two `*.gresource` bundles in that folder
+are omitted: the User Themes extension loads plain CSS from the theme folder
+and GNOME Shell already provides the `resource:///org/gnome/shell/theme/`
+assets referenced by the stylesheet.
 
 The two Dash to Dock highlight assets in `themes/*/gnome-shell/media/` come
 from CachyOS's installed `dash-to-dock` extension (`highlight_stacked_bg.svg`
