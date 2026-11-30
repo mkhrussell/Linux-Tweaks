@@ -13,6 +13,14 @@ services, or automatic restarts are installed.
 ├── GDM/
 │   ├── README.md
 │   └── sync-gdm-wallpaper-with-desktop.sh
+├── Gnome-Themes/
+│   ├── README.md
+│   ├── SOURCES.md
+│   ├── COMPATIBILITY.md
+│   ├── install.sh
+│   ├── themes/
+│   ├── icons/
+│   └── gtk4-overrides/
 ├── gnome-wallpaper/
 │   ├── README.md
 │   └── create-gnome-light-dark-wallpaper.sh
@@ -51,3 +59,20 @@ cd gnome-wallpaper
 
 The script asks whether to install the combo into the user or system wallpaper
 list, or leave it in the current folder.
+
+### Gnome-Themes — Ubuntu 26.04 Yaru themes for CachyOS
+
+[`Gnome-Themes/README.md`](Gnome-Themes/README.md) documents `CachyYaru`, a
+user-installable port of Ubuntu 26.04's Yaru GTK, GNOME Shell and icon themes
+for CachyOS GNOME 51. Twenty variants (ten accents × light/dark) are included.
+
+```bash
+cd Gnome-Themes
+./install.sh --list
+./install.sh --all
+./install.sh --apply CachyYaru-dark
+```
+
+The installer only writes into your home directory. See
+[`Gnome-Themes/COMPATIBILITY.md`](Gnome-Themes/COMPATIBILITY.md) for the GNOME
+Shell and libadwaita caveats.
