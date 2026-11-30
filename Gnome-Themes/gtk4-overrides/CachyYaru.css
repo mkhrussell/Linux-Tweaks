@@ -1,0 +1,21 @@
+/* Yaru 26.04 light palette for a single libadwaita GTK 4 application.
+ * Install as ~/.config/gtk-4.0/apps/<application-id>.css
+ * See README.md in this directory. */
+
+@define-color accent_color #e95420;
+@define-color accent_bg_color #e95420;
+@define-color accent_fg_color #ffffff;
+
+@define-color window_bg_color #fafafa;
+@define-color window_fg_color #3d3d3d;
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color #3d3d3d;
+@define-color headerbar_bg_color #fafafa;
+@define-color headerbar_fg_color #3d3d3d;
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color #3d3d3d;
+@define-color popover_bg_color #fafafa;
+@define-color popover_fg_color #3d3d3d;
+
+@define-color theme_selected_bg_color #e95420;
+@define-color theme_selected_fg_color #ffffff;
