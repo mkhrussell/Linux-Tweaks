@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-prussiangreen-dark
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-prussiangreen-dark
+MetacityTheme=CachyYaru-dark
+IconTheme=CachyYaru-prussiangreen-dark
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=true
+X-Yaru-Accent-Name=prussiangreen
+X-Yaru-Accent-Color=#308280
+X-Yaru-Accent-Color-Optimized=#53a5a1

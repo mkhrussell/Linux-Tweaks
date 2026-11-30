@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-olive
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-olive
+MetacityTheme=CachyYaru
+IconTheme=CachyYaru-olive
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=false
+X-Yaru-Accent-Name=olive
+X-Yaru-Accent-Color=#4B8501
+X-Yaru-Accent-Color-Optimized=#4b8101

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-red
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-red
+MetacityTheme=CachyYaru
+IconTheme=CachyYaru-red
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=false
+X-Yaru-Accent-Name=red
+X-Yaru-Accent-Color=#DA3450
+X-Yaru-Accent-Color-Optimized=#d7324f

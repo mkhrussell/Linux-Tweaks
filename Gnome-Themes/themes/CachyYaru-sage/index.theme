@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-sage
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-sage
+MetacityTheme=CachyYaru
+IconTheme=CachyYaru-sage
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=false
+X-Yaru-Accent-Name=sage
+X-Yaru-Accent-Color=#657B69
+X-Yaru-Accent-Color-Optimized=#657869

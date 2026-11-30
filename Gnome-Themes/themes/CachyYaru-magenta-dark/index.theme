@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-magenta-dark
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-magenta-dark
+MetacityTheme=CachyYaru-dark
+IconTheme=CachyYaru-magenta-dark
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=true
+X-Yaru-Accent-Name=magenta
+X-Yaru-Accent-Color=#B34CB3
+X-Yaru-Accent-Color-Optimized=#d970d8

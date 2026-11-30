@@ -1,0 +1,16 @@
+[Desktop Entry]
+Name=CachyYaru-wartybrown
+Type=X-GNOME-Metatheme
+Comment=Ubuntu 26.04 Yaru theme for CachyOS
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=CachyYaru-wartybrown
+MetacityTheme=CachyYaru
+IconTheme=CachyYaru-wartybrown
+CursorTheme=CachyYaru
+CursorSize=24
+X-Yaru-Dark=false
+X-Yaru-Accent-Name=wartybrown
+X-Yaru-Accent-Color=#B39169
+X-Yaru-Accent-Color-Optimized=#8f6d4c
