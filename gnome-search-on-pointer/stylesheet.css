@@ -1,0 +1,43 @@
+/* Search on Pointer */
+
+.search-on-pointer-overlay {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.search-on-pointer-panel {
+    background-color: rgba(32, 32, 36, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 20px;
+    padding: 10px 12px 12px 12px;
+    box-shadow: 0 12px 40px 6px rgba(0, 0, 0, 0.45);
+}
+
+.search-on-pointer-panel .search-entry {
+    margin: 0;
+}
+
+.search-on-pointer-results {
+    margin-top: 8px;
+}
+
+.search-on-pointer-panel .list-search-result {
+    padding: 7px 12px;
+    color: #fafafb;
+}
+
+.search-on-pointer-panel .list-search-result:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.search-on-pointer-panel .list-search-result:selected {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.search-on-pointer-panel .list-search-result-description {
+    color: rgba(250, 250, 251, 0.65);
+}
+
+.search-on-pointer-status {
+    color: rgba(250, 250, 251, 0.70);
+    padding: 16px 12px;
+}

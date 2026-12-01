@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.search-on-pointer"
+          path="/org/gnome/shell/extensions/search-on-pointer/">
+    <key name="toggle-search" type="as">
+      <default>['&lt;Alt&gt;space']</default>
+      <summary>Search shortcut</summary>
+      <description>
+        Key combination that opens the standalone search box on the monitor
+        under the mouse pointer. Use the same accelerator syntax as GNOME
+        keybindings, for example &lt;Super&gt;s or &lt;Alt&gt;space.
+        An empty list disables the shortcut.
+      </description>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,16 @@
+{
+  "name": "Search on Pointer",
+  "description": "Open a standalone search box on the monitor under the mouse pointer.",
+  "uuid": "search-on-pointer@mkhrussell",
+  "settings-schema": "org.gnome.shell.extensions.search-on-pointer",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "url": "https://github.com/mkhrussell/Linux-Tweaks"
+}

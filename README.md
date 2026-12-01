@@ -21,6 +21,14 @@ services, or automatic restarts are installed.
 │   ├── themes/
 │   ├── icons/
 │   └── gtk4-overrides/
+├── gnome-search-on-pointer/
+│   ├── README.md
+│   ├── install.sh
+│   ├── extension.js
+│   ├── prefs.js
+│   ├── metadata.json
+│   ├── schemas/
+│   └── tests/
 ├── gnome-wallpaper/
 │   ├── README.md
 │   └── create-gnome-light-dark-wallpaper.sh
@@ -43,6 +51,22 @@ cd GDM
 ```
 
 Then log out or reboot to see the result. The script does not restart GDM.
+
+### gnome-search-on-pointer — GNOME search on the pointer's monitor
+
+[`gnome-search-on-pointer/README.md`](gnome-search-on-pointer/README.md)
+documents a GNOME Shell extension that opens a launcher-style search box on the
+monitor under the mouse pointer, without showing the overview or workspaces.
+The default shortcut is **Alt+Space** and is configurable in the extension
+preferences.
+
+```bash
+cd gnome-search-on-pointer
+./install.sh
+./install.sh --check
+```
+
+Log out and back in after the first install so GNOME Shell loads the extension.
 
 ### gnome-wallpaper — light/dark wallpaper combos
 
