@@ -32,6 +32,11 @@ services, or automatic restarts are installed.
 ├── gnome-wallpaper/
 │   ├── README.md
 │   └── create-gnome-light-dark-wallpaper.sh
+├── Shell-Configs/
+│   ├── README.md
+│   ├── install.sh
+│   ├── root-setup.sh
+│   └── files/
 └── README.md
 ```
 
@@ -100,3 +105,21 @@ cd Gnome-Themes
 The installer only writes into your home directory. See
 [`Gnome-Themes/COMPATIBILITY.md`](Gnome-Themes/COMPATIBILITY.md) for the GNOME
 Shell and libadwaita caveats.
+
+### Shell-Configs — matching fish + bash shells and root prompts
+
+[`Shell-Configs/README.md`](Shell-Configs/README.md) documents a one-shot
+installer for a consistent shell environment: Oh My Posh (thecyberden theme)
+prompts in fish and bash, synced env, colour aliases, zoxide + yazi helpers,
+and spaceship-style root prompts that run without Oh My Posh.
+
+```bash
+cd Shell-Configs
+bash install.sh --check
+bash install.sh
+```
+
+Existing files are backed up as `.bak.<timestamp>` before being replaced.
+Distro-specific pieces (CachyOS config, pacman aliases, Android SDK, bat, eza)
+activate only where the tool exists, so the installer runs on any Linux
+system. The optional root setup runs via sudo and only touches `/root`.

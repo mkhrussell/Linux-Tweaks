@@ -1,0 +1,5 @@
+# ~/.bash_profile — for login shells, load user config from .bashrc
+# (without this file, login bash skips .bashrc entirely)
+if [ -f ~/.bashrc ]; then
+    . ~/.bashrc
+fi

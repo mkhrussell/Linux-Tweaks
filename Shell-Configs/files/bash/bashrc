@@ -1,0 +1,136 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+# --- Listings -----------------------------------------------------------------
+# Prefer eza when installed (matches the fish setup); otherwise keep the real
+# ls with colour only (--color=auto stays colourless when piped).
+if command -v eza >/dev/null 2>&1; then
+    alias ls='eza -al --color=always --group-directories-first --icons=always' # preferred listing
+    alias la='eza -a --color=always --group-directories-first --icons=always'  # all files and dirs
+    alias ll='eza -l --color=always --group-directories-first --icons=always'  # long format
+    alias lt='eza -aT --color=always --group-directories-first --icons=always' # tree listing
+    alias l.="eza -a | grep -e '^\.'"                                          # show only dotfiles
+else
+    alias ls='ls --color=auto'
+    alias la='ls -a --color=auto'
+    alias ll='ls -l --color=auto'
+fi
+alias grep='grep --color=auto'
+
+# --- Common aliases -----------------------------------------------------------
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+alias ......='cd ../../../../..'
+alias dir='dir --color=auto'
+alias vdir='vdir --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
+
+# Arch/CachyOS package helpers — defined only where the tools exist
+if command -v pacman >/dev/null 2>&1; then
+    alias gitpkg='pacman -Q | grep -i "\-git" | wc -l'  # count installed -git packages
+    alias update='sudo pacman -Syu'                     # system update
+    alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'    # remove orphaned packages
+    alias apt='man pacman'                              # help people new to Arch
+    alias apt-get='man pacman'
+fi
+if command -v cachyos-rate-mirrors >/dev/null 2>&1; then
+    alias mirror='sudo cachyos-rate-mirrors'                        # get fastest mirrors
+    alias update='sudo cachyos-rate-mirrors && sudo pacman -Syu'    # rate mirrors, then update
+fi
+if command -v hwinfo >/dev/null 2>&1; then
+    alias hw='hwinfo --short'                                      # hardware info
+fi
+if command -v expac >/dev/null 2>&1; then
+    alias big="expac -H M '%m\t%n' | sort -h | nl"                 # packages sorted by size
+    alias rip="expac --timefmt='%Y-%m-%d %T' '%l\t%n %v' | sort | tail -200 | nl"  # recently installed
+fi
+if command -v journalctl >/dev/null 2>&1; then
+    alias jctl='journalctl -p 3 -xb'                               # recent journal errors
+fi
+if command -v nc >/dev/null 2>&1; then
+    alias tb='nc termbin.com 9999'                                 # paste output to termbin
+fi
+
+# Fallback prompt — replaced by oh-my-posh below when it is installed
+PS1='[\u@\h \W]\$ '
+
+# Bash history (dedupe repeated commands, like fish does automatically)
+HISTCONTROL=erasedups
+
+# --- Environment ----------------------------------------------------------------
+# Editor (only if nano is actually installed)
+if command -v nano >/dev/null 2>&1; then
+    export EDITOR=nano
+fi
+
+# Android SDK (only if it exists)
+if [ -d "$HOME/Android/Sdk" ]; then
+    export ANDROID_HOME="$HOME/Android/Sdk"
+fi
+
+export MANROFFOPT="-c"
+# bat-based man pager (only if bat is installed)
+if command -v bat >/dev/null 2>&1; then
+    export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
+
+# PATH: ~/.local/bin always; Android tools on top when the SDK exists
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+if [ -n "${ANDROID_HOME:-}" ]; then
+    case ":$PATH:" in
+        *":$ANDROID_HOME/platform-tools:"*) ;;
+        *) export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH" ;;
+    esac
+fi
+
+# System-wide env from /etc/profile.d for non-login shells
+# (login shells already get this via /etc/profile; fish gets it via vendor conf.d)
+if ! shopt -q login_shell && [ -d /etc/profile.d ]; then
+    # append_path helper, same definition as in /etc/profile
+    append_path () {
+        case ":$PATH:" in
+            *:"$1":*)
+                ;;
+            *)
+                PATH="${PATH:+$PATH:}$1"
+                ;;
+        esac
+    }
+    for profile in /etc/profile.d/*.sh; do
+        test -r "$profile" && . "$profile"
+    done
+    unset -f append_path
+    unset profile
+fi
+
+# --- Tool init (each guarded: missing tool or theme = skipped) ------------------
+# Oh My Posh (thecyberden theme — warm orange variant)
+if command -v oh-my-posh >/dev/null 2>&1 && [ -f "$HOME/.config/oh-my-posh/theme-bash.omp.json" ]; then
+    eval "$(oh-my-posh init bash --config "$HOME/.config/oh-my-posh/theme-bash.omp.json")"
+fi
+
+# Zoxide (cd is zoxide-aware, z for jumping)
+if command -v zoxide >/dev/null 2>&1; then
+    eval "$(zoxide init bash --cmd cd)"
+fi
+
+# Yazi: cd to the last directory after yazi exits (equivalent of fish y.fish)
+if command -v yazi >/dev/null 2>&1; then
+    function y() {
+        local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+        command yazi "$@" --cwd-file="$tmp"
+        IFS= read -r -d '' cwd < "$tmp"
+        [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+        command rm -f -- "$tmp"
+    }
+fi
